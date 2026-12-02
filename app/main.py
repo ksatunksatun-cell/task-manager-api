@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.auth.router import router as auth_router
@@ -27,8 +27,10 @@ for router in (users_router, auth_router, tasks_router):
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/register", include_in_schema=False)
+@app.get("/login", include_in_schema=False)
 def home():
-    return RedirectResponse("/docs")
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
 @app.get("/docs", include_in_schema=False)

@@ -9,7 +9,7 @@
             "command": ".\\start.cmd",
             "serverReadyAction": {
                 "pattern": "Uvicorn running on (http://127\\.0\\.0\\.1:[0-9]+)",
-                "uriFormat": "%s/docs",
+                "uriFormat": "%s/",
                 "action": "openExternally"
             }
         }
