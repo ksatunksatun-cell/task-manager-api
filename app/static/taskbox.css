@@ -2,7 +2,7 @@
 [hidden]{display:none!important}
 :root{--ink:#252821;--blue:#284bb9;--line:#d3d4c9;--paper:#fbfaf5;--muted:#62665a;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#eeeee6;color-scheme:light}
 body{margin:0}
-main{width:min(1160px,94%);margin:auto;padding:0 12px 64px}
+main{min-width:860px;width:min(1160px,94%);margin:auto;padding:0 12px 64px}
 header,.brand,#account,.heading,.filters,.pair,.actions,#pages,.views{display:flex;align-items:center;gap:12px}
 header,.heading{justify-content:space-between}
 header{height:80px;border-bottom:1px solid #aeb1a2;margin-bottom:32px}
@@ -72,5 +72,3 @@ dialog::backdrop{background:#25282169}
 .pair>label{flex:1;min-width:0}
 .actions{justify-content:flex-end}
 [role=alert]{padding:10px;color:#8f2d22;background:#fcece6;margin:0 0 10px}
-@media(max-width:720px){main{width:100%;padding:0 14px 30px}header{height:62px;margin-bottom:14px}.spread{grid-template-columns:minmax(0,1fr);min-height:0}.almanac{padding:14px 20px;border-right:0;border-bottom:1px solid var(--line)}#stamp{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#day{order:-1;font-size:36px;margin:0}#weekday{font-size:13px}#calendar{display:none}.stats{display:flex;gap:16px;margin-top:9px;padding-top:7px}.stats div{gap:5px}.stats dd{font:600 14px system-ui}.stats dt{font-size:12px}.auth,#board{padding:24px 18px}.heading{align-items:center}.heading button{font-size:13px}.row{grid-template-columns:20px minmax(0,1fr) auto}.info{grid-column:2/-1}.row button{padding:4px 0;justify-self:start}.row button:first-of-type{grid-column:2}.filters input{flex-basis:100%}.filters select{flex:1;min-width:0}#username{display:none}.views,.filters{gap:8px}.views{gap:18px}.auth{padding-block:36px}}
-@media(max-width:440px){.heading{align-items:flex-start;flex-direction:column;gap:10px}.heading button{white-space:nowrap}#quick{margin:18px 0}.stats{gap:10px}.filters select{padding-inline:6px}}
