@@ -8,25 +8,32 @@
 </head>
 <body><main>
 <header><a class="brand" href="/"><img src="/static/mark.svg" alt="" width="34" height="34">Taskbox</a>
-<div id="account" hidden><span id="avatar"></span><span id="username"></span><button id="logout" class="quiet">Выйти ↗</button></div></header>
+<div id="account" hidden><span id="avatar"></span><span id="username"></span><button id="logout" class="quiet">Выйти</button></div></header>
 <p id="notice" role="alert" hidden></p>
-<section id="auth" class="panel auth" hidden>
+<div class="spread">
+<aside class="almanac" aria-label="Календарь">
+<time id="stamp"><span id="month-year"></span><b id="day"></b><span id="weekday"></span></time>
+<div id="calendar" aria-hidden="true"></div>
+<dl class="stats" id="stats" hidden>
+<div><dt>Всего задач</dt><dd id="total">—</dd></div>
+<div><dt>В работе</dt><dd id="progress">—</dd></div>
+<div><dt>Выполнено</dt><dd id="done">—</dd></div>
+</dl></aside>
+<section id="auth" class="auth" hidden>
 <h1 id="auth-title">Вход в Taskbox</h1><p class="muted" id="auth-intro">Войдите, чтобы открыть свои задачи.</p>
 <form id="credentials"><label>Имя пользователя<input name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[a-z0-9_]+" title="3–32 символа: латинские строчные буквы, цифры и подчёркивание"></label>
 <label>Пароль<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
 <button class="primary" id="sign">Войти</button></form>
 <a id="switch" href="/register">Создать аккаунт</a></section>
-<section id="board" hidden><div class="heading"><div><h1>Мои задачи</h1><p class="muted" id="today"></p></div><button class="primary" id="create">+ Новая задача</button></div>
-<div class="stats">
-<div class="panel stat"><div>Всего задач<strong id="total">—</strong></div><span class="glyph all" aria-hidden="true">▤</span></div>
-<div class="panel stat"><div>В работе<strong id="progress">—</strong></div><span class="glyph work" aria-hidden="true">◷</span></div>
-<div class="panel stat"><div>Выполнено<strong id="done">—</strong></div><span class="glyph finish" aria-hidden="true">✓</span></div></div>
-<section class="panel list" aria-label="Список задач"><div class="filters"><input id="search" type="search" placeholder="Поиск задач…" aria-label="Поиск задач" maxlength="150">
+<section id="board" hidden><div class="heading"><h1>Мои задачи</h1><button id="create">Новая задача</button></div>
+<form id="quick"><input id="quick-title" maxlength="150" aria-label="Название новой задачи" placeholder="Записать задачу…" required><button class="primary">Добавить</button></form>
+<div class="views" role="group" aria-label="Срок задач"><button id="view-all" aria-pressed="true">Все задачи</button><button id="view-today" aria-pressed="false">На сегодня</button></div>
+<section class="list" aria-label="Список задач"><div class="filters"><input id="search" type="search" placeholder="Поиск задач…" aria-label="Поиск задач" maxlength="150">
 <select id="status-filter" aria-label="Фильтр по статусу"><option value="">Все статусы</option></select>
 <select id="priority-filter" aria-label="Фильтр по приоритету"><option value="">Любой приоритет</option></select></div>
-<div id="rows"></div><div class="empty" id="empty" hidden><span aria-hidden="true">✦</span><h2 id="empty-title"></h2><p id="empty-text"></p></div>
+<div id="rows"></div><div class="empty" id="empty" hidden><h2 id="empty-title"></h2><p id="empty-text"></p></div>
 <nav id="pages" aria-label="Страницы" hidden><button id="prev">Назад</button><span id="page"></span><button id="next">Дальше</button></nav>
-</section></section>
+</section></section></div>
 <dialog id="editor" aria-labelledby="dialog-title"><form id="task-form">
 <h2 id="dialog-title">Новая задача</h2>
 <label>Название<input name="title" maxlength="150" required placeholder="Что нужно сделать?"></label>

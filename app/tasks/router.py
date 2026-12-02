@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Path, Query, Response
 from app.auth.dependencies import CurrentUser, Db
 from . import service
 from .models import Task
-from .schemas import CreateTask, Priority, Status, TaskPage, TaskResponse, Title, UpdateTask
+from .schemas import CreateTask, DueDate, Priority, Status, TaskPage, TaskResponse, Title, UpdateTask
 
 router = APIRouter(prefix="/tasks", tags=["Задачи"])
 
@@ -26,8 +26,8 @@ def create(data: CreateTask, user: CurrentUser, db: Db):
 def list_tasks(user: CurrentUser, db: Db, status: Status | None = None,
                priority: Priority | None = None, search: Title | None = None,
                limit: Annotated[int, Query(ge=1, le=100)] = 20,
-               offset: Annotated[int, Query(ge=0)] = 0):
-    return service.list_tasks(db, user.id, status, priority, search, limit, offset)
+               offset: Annotated[int, Query(ge=0)] = 0, due_date: DueDate | None = None):
+    return service.list_tasks(db, user.id, status, priority, search, limit, offset, due_date)
 
 
 @router.get("/{task_id}", response_model=TaskResponse)

@@ -113,7 +113,7 @@ def check(folder):
             call("PATCH", path, 422, data, auth)
         assert call("GET", path, 200, headers=auth)[0] == changed
         call("POST", "/tasks", 422, {"title": "Чужая", "user_id": 2}, auth)
-        new = {"title": "Отчёт 2", "priority": "high", "status": "in_progress"}
+        new = {"title": "Отчёт 2", "priority": "high", "status": "in_progress", "due_date": "2026-12-02"}
         newest = call("POST", "/tasks", 201, new, auth)[0]
         call("POST", "/tasks", 201, new, other)
         call("POST", "/tasks", 201, {"title": "Лекция"}, auth)
@@ -121,7 +121,10 @@ def check(folder):
         for offset, expected in enumerate(([newest], [changed], [])):
             page = call("GET", query + "&offset=" + str(offset), 200, headers=auth)[0]
             assert page == {"total": 2, "items": expected, "limit": 1, "offset": offset}
-        for suffix in ("?search=%20", "?limit=101", "?offset=-1", "?priority=wrong", "/0"):
+        dated_page = call("GET", query + "&due_date=2026-12-02", 200, headers=auth)[0]
+        assert dated_page == {"total": 1, "items": [newest], "limit": 1, "offset": 0}
+        assert call("GET", "/tasks?due_date=2026-12-03", 200, headers=auth)[0]["total"] == 0
+        for suffix in ("?search=%20", "?limit=101", "?offset=-1", "?priority=wrong", "?due_date=invalid", "/0"):
             call("GET", "/tasks" + suffix, 422, headers=auth)
     with sqlite3.connect(Path(folder) / "taskbox.db") as db:
         assert db.execute("SELECT password_hash FROM users WHERE id=?", (profile["id"],)).fetchone()[0].startswith("$argon2")

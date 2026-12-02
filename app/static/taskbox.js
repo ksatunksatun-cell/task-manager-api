@@ -5,6 +5,30 @@ const statuses = {pending: "К выполнению", in_progress: "В рабо�
 const priorities = {low: "Низкий", medium: "Средний", high: "Высокий"};
 let user, editing, timer, version = 0, offset = 0;
 const limit = 20;
+function localDate(d = new Date()) {
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+}
+
+function drawCalendar() {
+  const d = new Date();
+  el("stamp").dateTime = localDate(d);
+  el("month-year").textContent = d.toLocaleDateString("ru-RU", {month:"long", year:"numeric"}).replace(" г.", "");
+  el("day").textContent = String(d.getDate()).padStart(2, "0");
+  el("weekday").textContent = d.toLocaleDateString("ru-RU", {weekday:"long"});
+  const cells = "Пн Вт Ср Чт Пт Сб Вс".split(" ").map(w => node("small", w));
+  const first = new Date(d.getFullYear(), d.getMonth(), 1);
+  const length = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  for (let i = 0; i < (first.getDay() + 6) % 7; i++) cells.push(node("span", ""));
+  for (let n = 1; n <= length; n++) cells.push(node("span", n, n === d.getDate() ? "current" : ""));
+  el("calendar").replaceChildren(...cells);
+}
+drawCalendar();
+window.addEventListener("focus", () => {
+  if (localDate() !== el("stamp").dateTime) {
+    drawCalendar();
+    if (user) refresh();
+  }
+});
 for (const [options, inputs] of [[statuses, [form.elements.status, el("status-filter")]], [priorities, [form.elements.priority, el("priority-filter")]]]) {
   for (const input of inputs) for (const [key, label] of Object.entries(options)) input.add(new Option(label, key));
 }
@@ -36,7 +60,8 @@ function showAuth(path) {
   user = null;
   version++;
   if (el("editor").open) el("editor").close();
-  el("board").hidden = el("account").hidden = true;
+  el("board").hidden = el("account").hidden = el("stats").hidden = true;
+  el("quick").reset();
   el("auth").hidden = false;
   el("rows").replaceChildren();
   auth.reset();
@@ -54,10 +79,10 @@ async function showBoard(profile) {
   user = profile;
   history.replaceState(null, "", "/");
   el("auth").hidden = true;
-  el("board").hidden = el("account").hidden = false;
+  el("board").hidden = el("account").hidden = el("stats").hidden = false;
   el("username").textContent = profile.username;
   el("avatar").textContent = profile.username[0].toUpperCase();
-  el("today").textContent = new Date().toLocaleDateString("ru-RU", {weekday:"long", day:"numeric", month:"long"});
+  setView(false);
   offset = 0;
   for (const id of ["search","status-filter","priority-filter"]) el(id).value = "";
   await refresh();
@@ -89,6 +114,20 @@ function node(tag, text, cls) {
 }
 function row(task) {
   const item = node("article", "", "row");
+  const completed = task.status === "completed";
+  item.classList.toggle("completed", completed);
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.checked = completed;
+  check.setAttribute("aria-label", (completed ? "Вернуть в список: " : "Завершить: ") + task.title);
+  check.onchange = async () => {
+    check.disabled = true;
+    try {
+      await api("/tasks/" + task.id, "PATCH", {status: check.checked ? "completed" : "pending"});
+      await refresh();
+    } catch (e) { check.checked = completed; message(e.message); }
+    finally { check.disabled = false; }
+  };
   const info = node("div", "", "info");
   info.append(node("h2", task.title));
   if (task.description) info.append(node("p", task.description));
@@ -103,7 +142,7 @@ function row(task) {
     try { await api("/tasks/" + task.id, "DELETE"); await refresh(); }
     catch (e) { message(e.message); remove.disabled = false; }
   };
-  item.append(info, edit, remove);
+  item.append(check, info, edit, remove);
   return item;
 }
 
@@ -111,6 +150,7 @@ async function refresh(stats = true) {
   if (!user) return;
   const current = ++version;
   const query = new URLSearchParams({limit, offset});
+  if (todayView()) query.set("due_date", localDate());
   const search = el("search").value.trim();
   if (search) query.set("search", search);
   for (const name of ["status","priority"]) {
@@ -130,14 +170,47 @@ async function refresh(stats = true) {
     el("rows").replaceChildren(...page.items.map(row));
     el("empty").hidden = page.items.length > 0;
     const filtered = query.has("search") || query.has("status") || query.has("priority");
-    el("empty-title").textContent = filtered ? "Задачи не найдены" : "Здесь пока пусто";
-    el("empty-text").textContent = filtered ? "Попробуйте изменить поиск или фильтры." : "Создайте первую задачу кнопкой «Новая задача».";
+    el("empty-title").textContent = filtered ? "Задачи не найдены" : todayView() ? "На сегодня задач нет" : "Список пока пуст";
+    el("empty-text").textContent = filtered ? "Попробуйте изменить поиск или фильтры." : "Введите название в строке выше и нажмите Enter.";
     el("pages").hidden = page.total <= limit;
     el("page").textContent = (offset + 1) + "–" + Math.min(offset + limit, page.total) + " из " + page.total;
     el("prev").disabled = offset === 0;
     el("next").disabled = offset + limit >= page.total;
   } catch (e) { if (current === version) message(e.message); }
 }
+
+function todayView() { return el("view-today").getAttribute("aria-pressed") === "true"; }
+function setView(today) {
+  el("view-all").setAttribute("aria-pressed", String(!today));
+  el("view-today").setAttribute("aria-pressed", String(today));
+  offset = 0;
+}
+for (const id of ["view-all", "view-today"]) el(id).onclick = () => {
+  setView(id === "view-today");
+  refresh(false);
+};
+
+function showNewTask(date) {
+  setView(todayView() && date === localDate());
+  for (const id of ["search","status-filter","priority-filter"]) el(id).value = "";
+}
+el("quick").onsubmit = async event => {
+  event.preventDefault();
+  const input = el("quick-title");
+  const title = input.value.trim();
+  if (!title) { message("Введите название задачи."); input.focus(); return; }
+  if (input.disabled) return;
+  const date = todayView() ? localDate() : null;
+  const submit = el("quick").querySelector("button");
+  input.disabled = submit.disabled = true;
+  try {
+    await api("/tasks", "POST", {title, due_date:date});
+    input.value = "";
+    showNewTask(date);
+    await refresh();
+  } catch (e) { message(e.message); }
+  finally { input.disabled = submit.disabled = false; input.focus(); }
+};
 
 el("search").oninput = () => {
   clearTimeout(timer);
@@ -154,6 +227,7 @@ function openEditor(task = null) {
     form.elements[name].value = task?.[name] ?? ({status:"pending", priority:"medium"}[name] || "");
   }
   el("dialog-title").textContent = task ? "Изменить задачу" : "Новая задача";
+  if (!task && todayView()) form.elements.due_date.value = localDate();
   message("", el("form-error"));
   el("editor").showModal();
   form.elements.title.focus();
@@ -170,10 +244,7 @@ form.onsubmit = async event => {
   el("save").disabled = true;
   try {
     await api(editing ? "/tasks/" + editing.id : "/tasks", editing ? "PATCH" : "POST", data);
-    if (!editing) {
-      offset = 0;
-      for (const id of ["search","status-filter","priority-filter"]) el(id).value = "";
-    }
+    if (!editing) showNewTask(data.due_date);
     el("editor").close();
     await refresh();
   } catch (e) { message(e.message, el("editor").open ? el("form-error") : el("notice")); }

@@ -22,12 +22,14 @@ def find(db: Session, owner: int, task_id: int):
     return task
 
 
-def list_tasks(db: Session, owner: int, status, priority, search, limit: int, offset: int):
+def list_tasks(db: Session, owner: int, status, priority, search, limit: int, offset: int, due_date=None):
     filters = [Task.user_id == owner]
     if status:
         filters.append(Task.status == status)
     if priority:
         filters.append(Task.priority == priority)
+    if due_date is not None:
+        filters.append(Task.due_date == due_date)
     if search:
         filters.append(Task.title.contains(search, autoescape=True))
     total = db.scalar(select(func.count(Task.id)).where(*filters))
