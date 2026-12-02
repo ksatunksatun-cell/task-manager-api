@@ -4,4 +4,5 @@ __pycache__/
 taskbox.db*
 .env
 .idea/
-.vscode/
+.vscode/*
+!.vscode/launch.json

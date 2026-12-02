@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Запустить менеджер задач",
+            "type": "node-terminal",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "command": ".\\start.cmd",
+            "serverReadyAction": {
+                "pattern": "Uvicorn running on (http://127\\.0\\.0\\.1:[0-9]+)",
+                "uriFormat": "%s/docs",
+                "action": "openExternally"
+            }
+        }
+    ]
+}
